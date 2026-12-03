@@ -194,12 +194,6 @@ export default function Index({ attendances, labours = [], filters = {} }) {
                                     <th className="px-4 py-3 border border-gray-300">
                                         Labour
                                     </th>
-                                    <th className="px-4 py-3 border border-gray-300">
-                                        Field
-                                    </th>
-                                    <th className="px-4 py-3 border border-gray-300">
-                                        Field Crop
-                                    </th>
                                     <th className="px-4 py-3 border border-gray-300 text-right">
                                         Wage Rate
                                     </th>
@@ -237,18 +231,6 @@ export default function Index({ attendances, labours = [], filters = {} }) {
 
                                             <td className="px-4 py-3 border border-gray-200 font-medium text-gray-800">
                                                 {item.labour?.name || '-'}
-                                            </td>
-
-                                            <td className="px-4 py-3 border border-gray-200">
-                                                {item.field?.name || '-'}
-                                            </td>
-
-                                            <td className="px-4 py-3 border border-gray-200">
-                                                {item.field_crop?.crop?.name ||
-                                                    item.fieldCrop?.crop?.name ||
-                                                    item.field_crop?.season ||
-                                                    item.fieldCrop?.season ||
-                                                    '-'}
                                             </td>
 
                                             <td className="px-4 py-3 border border-gray-200 text-right">

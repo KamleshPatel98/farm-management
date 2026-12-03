@@ -89,17 +89,28 @@ export default function Edit({ payment, labours = [] }) {
                                     >
                                         <option value="">Select Labour</option>
 
-                                        {labours.map((labour) => (
-                                            <option
-                                                key={labour.id}
-                                                value={labour.id}
-                                            >
-                                                {labour.name}
-                                                {labour.mobile
-                                                    ? ` (${labour.mobile})`
-                                                    : ''}
-                                            </option>
-                                        ))}
+                                        {labours.map((labour) => {
+                                            const baseDue = Number(labour.due_amount ?? 0);
+                                            const isCurrentPaymentLabour =
+                                                String(labour.id) === String(payment?.labour_id);
+                                            const effectiveDue = isCurrentPaymentLabour
+                                                ? baseDue + Number(payment?.amount ?? 0)
+                                                : baseDue;
+
+                                            const dueText =
+                                                effectiveDue > 0
+                                                    ? `Due: ₹${effectiveDue.toFixed(2)}`
+                                                    : effectiveDue < 0
+                                                        ? `Advance: ₹${Math.abs(effectiveDue).toFixed(2)}`
+                                                        : 'Settled: ₹0.00';
+
+                                            return (
+                                                <option key={labour.id} value={labour.id}>
+                                                    {labour.name}
+                                                    {labour.mobile ? ` (${labour.mobile})` : ''} — {dueText}
+                                                </option>
+                                            );
+                                        })}
                                     </select>
 
                                     <InputError

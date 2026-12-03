@@ -86,17 +86,22 @@ export default function Create({ labours = [] }) {
                                     >
                                         <option value="">Select Labour</option>
 
-                                        {labours.map((labour) => (
-                                            <option
-                                                key={labour.id}
-                                                value={labour.id}
-                                            >
-                                                {labour.name}
-                                                {labour.mobile
-                                                    ? ` (${labour.mobile})`
-                                                    : ''}
-                                            </option>
-                                        ))}
+                                        {labours.map((labour) => {
+                                            const due = Number(labour.due_amount ?? 0);
+                                            const dueText =
+                                                due > 0
+                                                    ? `Due: ₹${due.toFixed(2)}`
+                                                    : due < 0
+                                                        ? `Advance: ₹${Math.abs(due).toFixed(2)}`
+                                                        : 'Settled: ₹0.00';
+
+                                            return (
+                                                <option key={labour.id} value={labour.id}>
+                                                    {labour.name}
+                                                    {labour.mobile ? ` (${labour.mobile})` : ''} — {dueText}
+                                                </option>
+                                            );
+                                        })}
                                     </select>
 
                                     <InputError

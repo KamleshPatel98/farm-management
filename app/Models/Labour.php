@@ -27,4 +27,14 @@ class Labour extends BaseModel
     {
         return $this->belongsTo(User::class);
     }
+
+    public function attendances()
+    {
+        return $this->hasMany(LabourAttendance::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(LabourPayment::class);
+    }
 }

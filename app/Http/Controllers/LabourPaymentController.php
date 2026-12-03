@@ -65,11 +65,22 @@ class LabourPaymentController extends Controller
      */
     public function create()
     {
+        $labours = Labour::select('id', 'name', 'mobile')
+            ->where('is_active', true)
+            ->withSum('attendances', 'total_amount')
+            ->withSum('payments', 'amount')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($item) {
+                $earned = (float) ($item->attendances_sum_total_amount ?? 0);
+                $paid   = (float) ($item->payments_sum_amount ?? 0);
+
+                $item->due_amount = round($earned - $paid, 2);
+
+                return $item;
+            });
         return Inertia::render('LabourPayments/Create', [
-            'labours' => Labour::select('id', 'name', 'mobile')
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get(),
+            'labours' => $labours,
         ]);
     }
 
@@ -89,27 +100,28 @@ class LabourPaymentController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(LabourPayment $labourPayment)
-    {
-        $labourPayment->load(['labour', 'user']);
-
-        return Inertia::render('LabourPayments/Show', [
-            'payment' => $labourPayment,
-        ]);
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(LabourPayment $labourPayment)
     {
+        $labours = Labour::select('id', 'name', 'mobile')
+            ->where('is_active', true)
+            ->withSum('attendances', 'total_amount')
+            ->withSum('payments', 'amount')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($item) {
+                $earned = (float) ($item->attendances_sum_total_amount ?? 0);
+                $paid   = (float) ($item->payments_sum_amount ?? 0);
+
+                $item->due_amount = round($earned - $paid, 2);
+
+                return $item;
+            });
+
         return Inertia::render('LabourPayments/Edit', [
             'payment' => $labourPayment,
-            'labours' => Labour::select('id', 'name', 'mobile')
-                ->orderBy('name')
-                ->get(),
+            'labours' => $labours
         ]);
     }
 
