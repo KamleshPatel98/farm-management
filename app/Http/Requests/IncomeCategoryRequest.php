@@ -24,7 +24,7 @@ class IncomeCategoryRequest extends FormRequest
     public function rules(): array
     {
         $userId = $this->user()?->id;
-        $categoryId = $this->route('income-category')?->id;
+        $categoryId = $this->route('income_category')?->id;
 
         return [
             'name' => [

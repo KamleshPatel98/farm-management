@@ -39,7 +39,14 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Income', href: route('incomes.index'), activePattern: 'incomes.*' },
             ],
         },
-        { name: 'Expenses', href: '#', activePattern: 'expenses.*', icon: '💸' },
+        {
+            name: 'Expense',
+            icon: '💸',
+            children: [
+                { name: 'Expense Category', href: route('expense-categories.index'), activePattern: 'expense-categories.*' },
+                { name: 'Expense', href: route('labour-attendances.index'), activePattern: 'labour-attendances.*' },
+            ],
+        },
         { name: 'Production', href: '#', activePattern: 'production.*', icon: '📦' },
         { name: 'Sales', href: '#', activePattern: 'sales.*', icon: '🛒' },
         { name: 'Reports', href: '#', activePattern: 'reports.*', icon: '📈' },
