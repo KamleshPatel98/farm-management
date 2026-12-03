@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class FieldCrop extends Model
+class FieldCrop extends BaseModel
 {
     protected $fillable = [
         'user_id',

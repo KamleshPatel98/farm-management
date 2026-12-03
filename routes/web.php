@@ -6,6 +6,7 @@ use App\Http\Controllers\FarmController;
 use App\Http\Controllers\FieldController;
 use App\Http\Controllers\FieldCropController;
 use App\Http\Controllers\IncomeCategoryController;
+use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\LabourAttendanceController;
 use App\Http\Controllers\LabourController;
 use App\Http\Controllers\LabourPaymentController;
@@ -34,6 +35,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('labour-attendances', LabourAttendanceController::class)->except(['show']);
     Route::resource('labour-payments', LabourPaymentController::class)->except(['show']);
     Route::resource('income-categories', IncomeCategoryController::class)->only(['index', 'store', 'update']);
+    Route::resource('incomes', IncomeController::class)->except(['show']);
 
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');

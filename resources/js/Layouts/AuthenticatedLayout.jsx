@@ -36,7 +36,7 @@ export default function AuthenticatedLayout({ header, children }) {
             icon: '💰',
             children: [
                 { name: 'Income Category', href: route('income-categories.index'), activePattern: 'income-categories.*' },
-                { name: 'Income', href: route('income-categories.index'), activePattern: 'income-categories.*' },
+                { name: 'Income', href: route('incomes.index'), activePattern: 'incomes.*' },
             ],
         },
         { name: 'Expenses', href: '#', activePattern: 'expenses.*', icon: '💸' },
