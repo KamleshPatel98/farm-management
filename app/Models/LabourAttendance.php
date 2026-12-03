@@ -4,13 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class LabourAttendance extends Model
+class LabourAttendance extends BaseModel
 {
     protected $fillable = [
         'user_id',
         'labour_id',
-        'field_id',
-        'field_crop_id',
         'work_date',
         'status',
         'wage_rate',
@@ -52,15 +50,5 @@ class LabourAttendance extends Model
     public function labour()
     {
         return $this->belongsTo(Labour::class);
-    }
-
-    public function field()
-    {
-        return $this->belongsTo(Field::class);
-    }
-
-    public function fieldCrop()
-    {
-        return $this->belongsTo(FieldCrop::class);
     }
 }

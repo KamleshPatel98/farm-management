@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('labour_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('field_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('field_crop_id')->nullable()->constrained()->nullOnDelete();
             $table->date('work_date');
             $table->enum('status', ['present', 'half_day', 'absent'])->default('present');
             $table->decimal('wage_rate', 10, 2)->default(0);
