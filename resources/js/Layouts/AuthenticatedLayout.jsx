@@ -27,7 +27,7 @@ export default function AuthenticatedLayout({ header, children }) {
             icon: '👨‍🌾',
             children: [
                 { name: 'Labour', href: route('labours.index'), activePattern: 'labours.*' },
-                { name: 'Labour Attendance', href: '#', activePattern: 'labour-attendances.*' },
+                { name: 'Labour Attendance', href: route('labour-attendances.index'), activePattern: 'labour-attendances.*' },
                 { name: 'Labour Payment', href: '#', activePattern: 'labour-payments.*' },
             ],
         },
@@ -131,8 +131,8 @@ export default function AuthenticatedLayout({ header, children }) {
                                         type="button"
                                         onClick={() => toggleDropdown(item.name)}
                                         className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition ${hasActiveChild
-                                                ? 'bg-green-100 text-green-800 font-semibold'
-                                                : 'text-gray-700 hover:bg-green-50 hover:text-green-700'
+                                            ? 'bg-green-100 text-green-800 font-semibold'
+                                            : 'text-gray-700 hover:bg-green-50 hover:text-green-700'
                                             }`}
                                     >
                                         <span className="flex items-center gap-3">
@@ -166,8 +166,8 @@ export default function AuthenticatedLayout({ header, children }) {
                                                         aria-current={isSubActive ? 'page' : undefined}
                                                         onClick={() => setSidebarOpen(false)}
                                                         className={`block px-3 py-2 text-sm rounded-lg transition ${isSubActive
-                                                                ? 'bg-green-600 text-white font-medium'
-                                                                : 'text-gray-600 hover:bg-green-50 hover:text-green-700'
+                                                            ? 'bg-green-600 text-white font-medium'
+                                                            : 'text-gray-600 hover:bg-green-50 hover:text-green-700'
                                                             }`}
                                                     >
                                                         {subItem.name}
@@ -188,8 +188,8 @@ export default function AuthenticatedLayout({ header, children }) {
                                 href={item.href}
                                 aria-current={isActive ? 'page' : undefined}
                                 className={`flex items-center gap-3 px-4 py-3 rounded-lg transition ${isActive
-                                        ? 'bg-green-100 text-green-800 font-semibold'
-                                        : 'text-gray-700 hover:bg-green-50 hover:text-green-700'
+                                    ? 'bg-green-100 text-green-800 font-semibold'
+                                    : 'text-gray-700 hover:bg-green-50 hover:text-green-700'
                                     }`}
                                 onClick={() => setSidebarOpen(false)}
                             >
