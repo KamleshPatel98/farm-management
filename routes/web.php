@@ -7,6 +7,7 @@ use App\Http\Controllers\FieldController;
 use App\Http\Controllers\FieldCropController;
 use App\Http\Controllers\LabourAttendanceController;
 use App\Http\Controllers\LabourController;
+use App\Http\Controllers\LabourPaymentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('crop-activities', CropActivityController::class)->except(['show']);
     Route::resource('labours', LabourController::class)->except(['show']);
     Route::resource('labour-attendances', LabourAttendanceController::class)->except(['show']);
+    Route::resource('labour-payments', LabourPaymentController::class)->except(['show']);
 
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');

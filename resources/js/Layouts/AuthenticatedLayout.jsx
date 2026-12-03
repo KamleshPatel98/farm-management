@@ -28,7 +28,7 @@ export default function AuthenticatedLayout({ header, children }) {
             children: [
                 { name: 'Labour', href: route('labours.index'), activePattern: 'labours.*' },
                 { name: 'Labour Attendance', href: route('labour-attendances.index'), activePattern: 'labour-attendances.*' },
-                { name: 'Labour Payment', href: '#', activePattern: 'labour-payments.*' },
+                { name: 'Labour Payment', href: route('labour-payments.index'), activePattern: 'labour-payments.*' },
             ],
         },
         { name: 'Income', href: '#', activePattern: 'income.*', icon: '💰' },
