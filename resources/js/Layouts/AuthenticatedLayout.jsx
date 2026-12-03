@@ -31,7 +31,14 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Labour Payment', href: route('labour-payments.index'), activePattern: 'labour-payments.*' },
             ],
         },
-        { name: 'Income', href: '#', activePattern: 'income.*', icon: '💰' },
+        {
+            name: 'Income',
+            icon: '💰',
+            children: [
+                { name: 'Income Category', href: route('income-categories.index'), activePattern: 'income-categories.*' },
+                { name: 'Income', href: route('income-categories.index'), activePattern: 'income-categories.*' },
+            ],
+        },
         { name: 'Expenses', href: '#', activePattern: 'expenses.*', icon: '💸' },
         { name: 'Production', href: '#', activePattern: 'production.*', icon: '📦' },
         { name: 'Sales', href: '#', activePattern: 'sales.*', icon: '🛒' },
