@@ -12,7 +12,7 @@ const formatDateInput = (value) => {
     return String(value).slice(0, 10);
 };
 
-export default function Edit({ production, fieldCrops = [] }) {
+export default function Edit({ production, fieldCrops = [], units = {} }) {
     const { data, setData, put, processing, errors } = useForm({
         field_crop_id: String(production.field_crop_id ?? ''),
         harvest_date: formatDateInput(production.harvest_date),
@@ -177,15 +177,16 @@ export default function Edit({ production, fieldCrops = [] }) {
                                         id="unit"
                                         name="unit"
                                         value={data.unit}
-                                        onChange={(e) =>
-                                            setData('unit', e.target.value)
-                                        }
+                                        onChange={(e) => setData('unit', e.target.value)}
                                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                         required
                                     >
-                                        <option value="kg">Kg</option>
-                                        <option value="quintal">Quintal</option>
-                                        <option value="ton">Ton</option>
+                                        <option value="">Select Unit</option>
+                                        {Object.entries(units).map(([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
                                     </select>
 
                                     <InputError

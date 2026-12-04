@@ -53,11 +53,10 @@ class ProductionController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $fieldCrops = $this->getFieldCrops();
-
         return Inertia::render('Productions/Index', [
             'productions' => $productions,
-            'fieldCrops' => $fieldCrops,
+            'fieldCrops' => $this->getFieldCrops(),
+            'units' => $this->getUnits(),
             'filters' => $request->only(['search', 'field_crop_id', 'unit', 'from', 'to']),
         ]);
     }
@@ -79,6 +78,7 @@ class ProductionController extends Controller
 
         return Inertia::render('Productions/Create', [
             'fieldCrops' => $fieldCrops,
+            'units' => $this->getUnits(),
         ]);
     }
 
@@ -104,6 +104,7 @@ class ProductionController extends Controller
         return Inertia::render('Productions/Edit', [
             'production' => $production,
             'fieldCrops' => $this->getFieldCrops(),
+            'units' => $this->getUnits(),
         ]);
     }
 
@@ -145,5 +146,33 @@ class ProductionController extends Controller
                 'field_id',
                 'crop_id',
             ]);
+    }
+
+    private function getUnits()
+    {
+        return [
+            // Weight
+            'g'            => 'Gram (g)',
+            'kg'           => 'Kilogram (kg)',
+            'quintal'      => 'Quintal',
+            'ton'          => 'Ton',
+
+            // Liquid / Volume
+            'ml'           => 'Milliliter (ml)',
+            'lt'           => 'Liter (lt)',
+
+            // Packaging / Count
+            'piece'        => 'Piece / Nos',
+            'packet'       => 'Packet',
+            'bag'          => 'Bag / Bori',
+            'box'          => 'Box / Peti',
+            'crate'        => 'Crate (Plastic Jali)',
+            'bundle'       => 'Bundle / Gaddi',
+            'dozen'        => 'Dozen',
+            'bottle'       => 'Bottle',
+            'can'          => 'Can / Jerrycan',
+            'drum'         => 'Drum',
+            'trolley'      => 'Trolley',
+        ];
     }
 }

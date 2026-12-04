@@ -6,7 +6,7 @@ import EditButton from '@/Components/EditButton';
 import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Index({ productions, fieldCrops = [], filters = {} }) {
+export default function Index({ productions, units = {}, fieldCrops = [], filters = {} }) {
     const [from, setFrom] = useState(filters?.from || '');
     const [to, setTo] = useState(filters?.to || '');
     const [search, setSearch] = useState(filters?.search || '');
@@ -53,7 +53,7 @@ export default function Index({ productions, fieldCrops = [], filters = {} }) {
     const formatUnit = (value) => {
         if (!value) return '-';
 
-        return value.charAt(0).toUpperCase() + value.slice(1);
+        return units[value] || value.charAt(0).toUpperCase() + value.slice(1);
     };
 
     const formatQuantity = (quantity) => {
@@ -178,9 +178,11 @@ export default function Index({ productions, fieldCrops = [], filters = {} }) {
                                         className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                     >
                                         <option value="">All Units</option>
-                                        <option value="kg">Kg</option>
-                                        <option value="quintal">Quintal</option>
-                                        <option value="ton">Ton</option>
+                                        {Object.entries(units).map(([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
 

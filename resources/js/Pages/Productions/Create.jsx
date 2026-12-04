@@ -7,7 +7,7 @@ import TextInput from '@/Components/TextInput';
 
 import { Head, Link, useForm } from '@inertiajs/react';
 
-export default function Create({ fieldCrops = [] }) {
+export default function Create({ fieldCrops = [], units = {} }) {
     const today = new Date().toISOString().split('T')[0];
 
     const { data, setData, post, processing, errors } = useForm({
@@ -174,17 +174,17 @@ export default function Create({ fieldCrops = [] }) {
                                         id="unit"
                                         name="unit"
                                         value={data.unit}
-                                        onChange={(e) =>
-                                            setData('unit', e.target.value)
-                                        }
+                                        onChange={(e) => setData('unit', e.target.value)}
                                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                         required
                                     >
-                                        <option value="kg">Kg</option>
-                                        <option value="quintal">Quintal</option>
-                                        <option value="ton">Ton</option>
+                                        <option value="">Select Unit</option>
+                                        {Object.entries(units).map(([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
                                     </select>
-
                                     <InputError
                                         message={errors.unit}
                                         className="mt-1"
