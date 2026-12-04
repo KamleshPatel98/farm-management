@@ -13,6 +13,7 @@ use App\Http\Controllers\LabourAttendanceController;
 use App\Http\Controllers\LabourController;
 use App\Http\Controllers\LabourPaymentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProductionController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('incomes', IncomeController::class)->except(['show']);
     Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'store', 'update']);
     Route::resource('expenses', ExpenseController::class)->except(['show']);
+
+    Route::resource('productions', ProductionController::class);
 
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');
