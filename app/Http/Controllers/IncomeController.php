@@ -18,14 +18,13 @@ class IncomeController extends Controller
     {
         $search = $request->search;
 
-        $incomes = Income::where('user_id', auth()->id())
-            ->with([
-                'incomeCategory:id,name',
-                'fieldCrop:id,field_id,crop_id',
-                'fieldCrop.field:id,farm_id,name',
-                'fieldCrop.field.farm:id,name',
-                'fieldCrop.crop:id,name',
-            ])
+        $incomes = Income::with([
+            'incomeCategory:id,name',
+            'fieldCrop:id,field_id,crop_id',
+            'fieldCrop.field:id,farm_id,name',
+            'fieldCrop.field.farm:id,name',
+            'fieldCrop.crop:id,name',
+        ])
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%{$search}%")
@@ -58,8 +57,7 @@ class IncomeController extends Controller
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
-        $categories = IncomeCategory::where('user_id', auth()->id())
-            ->orderBy('name')
+        $categories = IncomeCategory::orderBy('name')
             ->get(['id', 'name']);
 
         return Inertia::render('Incomes/Index', [
@@ -76,7 +74,7 @@ class IncomeController extends Controller
     {
         $userId = auth()->id();
 
-        $categories = IncomeCategory::orderBy('name')
+        $categories = IncomeCategory::where('is_active', true)->orderBy('name')
             ->get(['id', 'name']);
 
         if ($categories->isEmpty()) {
@@ -126,7 +124,7 @@ class IncomeController extends Controller
     {
         $userId = auth()->id();
 
-        $categories = IncomeCategory::orderBy('name')
+        $categories = IncomeCategory::where('is_active', true)->orderBy('name')
             ->get(['id', 'name']);
 
         $fieldCrops = FieldCrop::with([

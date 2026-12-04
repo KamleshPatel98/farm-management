@@ -44,7 +44,7 @@ export default function AuthenticatedLayout({ header, children }) {
             icon: '💸',
             children: [
                 { name: 'Expense Category', href: route('expense-categories.index'), activePattern: 'expense-categories.*' },
-                { name: 'Expense', href: route('labour-attendances.index'), activePattern: 'labour-attendances.*' },
+                { name: 'Expense', href: route('expenses.index'), activePattern: 'expenses.*' },
             ],
         },
         { name: 'Production', href: '#', activePattern: 'production.*', icon: '📦' },
