@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CropActivityController;
 use App\Http\Controllers\CropController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FarmController;
@@ -41,8 +42,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('incomes', IncomeController::class)->except(['show']);
     Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'store', 'update']);
     Route::resource('expenses', ExpenseController::class)->except(['show']);
-
     Route::resource('productions', ProductionController::class);
+
+    Route::resource('customers', CustomerController::class)->only(['index', 'store', 'update']);
 
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');

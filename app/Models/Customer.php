@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Customer extends BaseModel
 {
-    protected $fillable = ['user_id', 'name', 'mobile', 'address'];
+    protected $fillable = ['user_id', 'name', 'mobile', 'address', 'is_active'];
 
     protected function casts()
     {

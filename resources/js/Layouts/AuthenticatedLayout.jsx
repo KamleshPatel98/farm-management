@@ -54,7 +54,14 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Production', href: route('productions.index'), activePattern: 'productions.*' },
             ],
         },
-        { name: 'Sales', href: '#', activePattern: 'sales.*', icon: '🛒' },
+        {
+            name: 'Sale',
+            icon: '🛒',
+            children: [
+                { name: 'Customer Master', href: route('customers.index'), activePattern: 'customers.*' },
+                { name: 'Expense', href: route('expenses.index'), activePattern: 'expenses.*' },
+            ],
+        },
         { name: 'Reports', href: '#', activePattern: 'reports.*', icon: '📈' },
     ];
 

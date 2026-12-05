@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-            $table->string('mobile', 15);
+            $table->char('mobile', 10);
             $table->text('address')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
