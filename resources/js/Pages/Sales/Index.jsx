@@ -4,12 +4,15 @@ import { Head, Link, router } from '@inertiajs/react';
 import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Index({ sales, customers = [], filters = {} }) {
+export default function Index({ sales, customers = [], filters = {}, company = null }) {
     const [search, setSearch] = useState(filters?.search || '');
     const [saleType, setSaleType] = useState(filters?.sale_type || '');
     const [paymentStatus, setPaymentStatus] = useState(
         filters?.payment_status || ''
     );
+    const [customerId, setCustomerId] = useState(filters?.customer_id || '');
+    const [fromDate, setFromDate] = useState(filters?.from_date || '');
+    const [toDate, setToDate] = useState(filters?.to_date || '');
     const [expandedRows, setExpandedRows] = useState({});
 
     const toggleRow = (id) => {
@@ -28,6 +31,9 @@ export default function Index({ sales, customers = [], filters = {} }) {
                 search,
                 sale_type: saleType,
                 payment_status: paymentStatus,
+                from_date: fromDate,
+                to_date: toDate,
+                customer_id: customerId
             },
             {
                 preserveState: true,
@@ -41,6 +47,9 @@ export default function Index({ sales, customers = [], filters = {} }) {
         setSearch('');
         setSaleType('');
         setPaymentStatus('');
+        setCustomerId('');
+        setFromDate('');
+        setToDate('');
 
         router.get(
             route('sales.index'),
@@ -99,6 +108,46 @@ export default function Index({ sales, customers = [], filters = {} }) {
         );
     };
 
+    const getWhatsAppDueUrl = (row) => {
+        const due = Number(row.due_amount || 0);
+        if (due <= 0) return null;
+
+        const partyName =
+            row.sale_type === 'mandi'
+                ? row.buyer_name || 'Mandi Buyer'
+                : row.customer?.name || row.buyer_name || 'Customer';
+
+        const message = [
+            `Namaste ${partyName},`,
+            company?.company_name ? `From: ${company.company_name}` : null,
+            company?.company_mobile ? `Mobile: ${company.company_mobile}` : null,
+            company?.company_address ? `Address: ${company.company_address}` : null,
+            `Invoice No: ${row.invoice_number}`,
+            `Sale Date: ${formatDate(row.sale_date)}`,
+            `Total Amount: ${formatCurrency(row.total_amount)}`,
+            `Paid Amount: ${formatCurrency(row.paid_amount)}`,
+            `Pending Due Amount: ${formatCurrency(due)}`,
+            `Please arrange payment at your earliest convenience. Thank you.`,
+        ]
+            .filter(Boolean)
+            .join('\n');
+
+        const rawPhone = row.sale_type === 'customer' ? row.customer?.mobile || '' : '';
+        const digitsOnly = String(rawPhone).replace(/\D/g, '');
+
+        let phoneParam = '';
+        if (digitsOnly.length === 10) {
+            phoneParam = `91${digitsOnly}`;
+        } else if (digitsOnly.length > 10) {
+            phoneParam = digitsOnly;
+        }
+
+        const encodedText = encodeURIComponent(message);
+        return phoneParam
+            ? `https://wa.me/${phoneParam}?text=${encodedText}`
+            : `https://wa.me/?text=${encodedText}`;
+    };
+
     return (
         <AuthenticatedLayout>
             <Head title="Sale Management" />
@@ -130,33 +179,59 @@ export default function Index({ sales, customers = [], filters = {} }) {
                 {/* Sales List Card */}
                 <div className="bg-white shadow-md">
                     {/* Search & Filter Header */}
-                    <div className="px-6 py-4 border-b border-gray-300">
-                        <form onSubmit={handleSearch}>
-                            <div className="flex flex-col xl:flex-row xl:items-center gap-3">
-                                {/* Title */}
-                                <div className="xl:w-1/5">
+                    <div className="px-6 py-4 bg-white border-b border-gray-200">
+                        <form onSubmit={handleSearch} className="space-y-3">
+                            {/* Top Row: Heading, Search Box & Primary Actions */}
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                                <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-semibold text-gray-800 whitespace-nowrap">
                                         🌾 Crop Sales
                                     </h3>
                                 </div>
 
-                                {/* Search */}
-                                <div className="flex-1">
-                                    <input
-                                        type="text"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Search invoice no, customer, mobile, or mandi..."
-                                        className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                                    />
-                                </div>
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-3xl lg:justify-end">
+                                    <div className="relative flex-1">
+                                        <input
+                                            type="text"
+                                            value={search}
+                                            onChange={(e) => setSearch(e.target.value)}
+                                            placeholder="Search invoice no, customer, mobile, or mandi..."
+                                            className="w-full h-10 border border-gray-300 rounded-md px-3.5 text-sm text-gray-800 placeholder-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
+                                        />
+                                    </div>
 
-                                {/* Sale Type Filter */}
-                                <div className="xl:w-44">
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <button
+                                            type="submit"
+                                            className="h-10 inline-flex items-center justify-center gap-2 px-4 bg-[#0c0b32] text-white font-medium rounded-md hover:bg-[#17154d] transition text-sm cursor-pointer"
+                                        >
+                                            <i className="fa fa-search"></i>
+                                            Search
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleReset}
+                                            className="h-10 inline-flex items-center justify-center gap-2 px-3.5 border border-gray-300 bg-white text-gray-700 font-medium rounded-md hover:bg-gray-50 transition text-sm cursor-pointer"
+                                        >
+                                            <i className="fa fa-refresh"></i>
+                                            Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Bottom Row: Filters (Sale Type, Customer, Status, Date Range) */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-gray-100">
+                                {/* Sale Type */}
+                                <div>
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                                        Sale Type
+                                    </label>
                                     <select
                                         value={saleType}
                                         onChange={(e) => setSaleType(e.target.value)}
-                                        className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                        className="w-full h-9 border border-gray-300 rounded-md px-2.5 text-sm text-gray-700 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
                                     >
                                         <option value="">All Sale Types</option>
                                         <option value="customer">Customer</option>
@@ -164,14 +239,35 @@ export default function Index({ sales, customers = [], filters = {} }) {
                                     </select>
                                 </div>
 
-                                {/* Payment Status Filter */}
-                                <div className="xl:w-44">
+                                {/* Customer */}
+                                <div>
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                                        Customer
+                                    </label>
+                                    <select
+                                        value={customerId}
+                                        onChange={(e) => setCustomerId(e.target.value)}
+                                        className="w-full h-9 border border-gray-300 rounded-md px-2.5 text-sm text-gray-700 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
+                                    >
+                                        <option value="">All Customers</option>
+                                        {customers.map((customer) => (
+                                            <option key={customer.id} value={customer.id}>
+                                                {customer.name}
+                                                {customer.mobile ? ` (${customer.mobile})` : ''}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {/* Payment Status */}
+                                <div>
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                                        Payment Status
+                                    </label>
                                     <select
                                         value={paymentStatus}
-                                        onChange={(e) =>
-                                            setPaymentStatus(e.target.value)
-                                        }
-                                        className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                        onChange={(e) => setPaymentStatus(e.target.value)}
+                                        className="w-full h-9 border border-gray-300 rounded-md px-2.5 text-sm text-gray-700 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
                                     >
                                         <option value="">All Status</option>
                                         <option value="pending">Pending</option>
@@ -180,24 +276,40 @@ export default function Index({ sales, customers = [], filters = {} }) {
                                     </select>
                                 </div>
 
-                                {/* Buttons */}
-                                <div className="flex gap-2">
-                                    <button
-                                        type="submit"
-                                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0c0b32] text-white rounded-md hover:bg-[#17154d] transition text-sm"
+                                {/* From Date */}
+                                <div>
+                                    <label
+                                        htmlFor="from_date"
+                                        className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1"
                                     >
-                                        <i className="fa fa-search"></i>
-                                        Search
-                                    </button>
+                                        From Date
+                                    </label>
+                                    <input
+                                        id="from_date"
+                                        type="date"
+                                        value={fromDate}
+                                        max={toDate || undefined}
+                                        onChange={(e) => setFromDate(e.target.value)}
+                                        className="w-full h-9 border border-gray-300 rounded-md px-2.5 text-sm text-gray-700 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
+                                    />
+                                </div>
 
-                                    <button
-                                        type="button"
-                                        onClick={handleReset}
-                                        className="inline-flex items-center gap-2 px-4 py-2.5 border border-gray-400 text-gray-600 rounded-md hover:bg-gray-100 transition text-sm"
+                                {/* To Date */}
+                                <div>
+                                    <label
+                                        htmlFor="to_date"
+                                        className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1"
                                     >
-                                        <i className="fa fa-refresh"></i>
-                                        Reset
-                                    </button>
+                                        To Date
+                                    </label>
+                                    <input
+                                        id="to_date"
+                                        type="date"
+                                        value={toDate}
+                                        min={fromDate || undefined}
+                                        onChange={(e) => setToDate(e.target.value)}
+                                        className="w-full h-9 border border-gray-300 rounded-md px-2.5 text-sm text-gray-700 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition"
+                                    />
                                 </div>
                             </div>
                         </form>
@@ -312,6 +424,19 @@ export default function Index({ sales, customers = [], filters = {} }) {
 
                                                     <td className="px-4 py-2 border border-gray-200 text-center">
                                                         <div className="inline-flex items-center justify-center gap-1.5">
+
+                                                            {Number(row.due_amount) > 0 && row.sale_type === 'customer' && (
+                                                                <a
+                                                                    href={getWhatsAppDueUrl(row)}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    title="Share Due Reminder on WhatsApp"
+                                                                    className="inline-flex items-center justify-center w-8 h-8 border border-emerald-600 text-emerald-600 rounded-md hover:bg-emerald-600 hover:text-white transition"
+                                                                >
+                                                                    <i className="fa fa-whatsapp"></i>
+                                                                </a>
+                                                            )}
+
                                                             <button
                                                                 type="button"
                                                                 onClick={() =>

@@ -40,6 +40,12 @@ class SaleController extends Controller
                         });
                 });
             })
+            ->when($request->filled('from_date'), function ($query) use ($request) {
+                $query->whereDate('sale_date', '>=', $request->from_date);
+            })
+            ->when($request->filled('to_date'), function ($query) use ($request) {
+                $query->whereDate('sale_date', '<=', $request->to_date);
+            })
             ->when($request->filled('sale_type'), function ($query) use ($request) {
                 if (in_array($request->sale_type, ['customer', 'mandi'], true)) {
                     $query->where('sale_type', $request->sale_type);
@@ -47,6 +53,9 @@ class SaleController extends Controller
             })
             ->when($request->filled('payment_status'), function ($query) use ($request) {
                 $query->where('payment_status', $request->payment_status);
+            })
+            ->when($request->filled('customer_id'), function ($query) use ($request) {
+                $query->where('customer_id', $request->customer_id);
             })
             ->latest('sale_date')
             ->latest('id')
@@ -67,7 +76,8 @@ class SaleController extends Controller
             'sales'     => $sales,
             'customers' => $customers,
             'crops'     => $crops,
-            'filters'   => $request->only(['search', 'sale_type', 'payment_status']),
+            'filters'   => $request->only(['search', 'sale_type', 'payment_status', 'customer_id', 'from_date', 'to_date',]),
+            'company'   => Auth::user()
         ]);
     }
 
