@@ -27,6 +27,8 @@ class LabourAttendance extends BaseModel
 
     protected static function booted(): void
     {
+        parent::booted();
+
         static::saving(function (LabourAttendance $attendance) {
             // Auto-calculate total_amount when wage_rate is provided and total_amount isn't explicitly overridden
             if ($attendance->isDirty(['status', 'wage_rate']) && ! $attendance->isDirty('total_amount')) {

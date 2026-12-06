@@ -7,9 +7,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 export default function Index({ sales, customers = [], filters = {}, company = null }) {
     const [search, setSearch] = useState(filters?.search || '');
     const [saleType, setSaleType] = useState(filters?.sale_type || '');
-    const [paymentStatus, setPaymentStatus] = useState(
-        filters?.payment_status || ''
-    );
+    const [paymentStatus, setPaymentStatus] = useState(filters?.payment_status || '');
     const [customerId, setCustomerId] = useState(filters?.customer_id || '');
     const [fromDate, setFromDate] = useState(filters?.from_date || '');
     const [toDate, setToDate] = useState(filters?.to_date || '');
