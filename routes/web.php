@@ -47,6 +47,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('customers', CustomerController::class)->only(['index', 'store', 'update']);
     Route::resource('sales', SaleController::class);
+    Route::get('sale-invoice/{sale}', [SaleController::class, 'invoicePdf'])->name('sales.invoice');
+    Route::get('sale-receipt/{sale}', [SaleController::class, 'thermalPdf'])->name('sales.receipt');
 
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');

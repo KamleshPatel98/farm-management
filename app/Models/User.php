@@ -10,7 +10,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name',
+    'email',
+    'mobile',
+    'address',
+    'gst_number',
+    'password',
+    'company_name',
+    'company_mobile',
+    'company_email',
+    'company_address',
+    'company_photo',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

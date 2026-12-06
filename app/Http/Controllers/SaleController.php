@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\SalePayment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -333,8 +334,6 @@ class SaleController extends Controller
      */
     public function destroy(Sale $sale)
     {
-        abort_unless($sale->user_id === Auth::id(), 403);
-
         $sale->delete();
 
         return back()->with('success', 'Sale deleted successfully.');
@@ -376,5 +375,35 @@ class SaleController extends Controller
         }
 
         return 'partially';
+    }
+
+    public function invoicePdf(Sale $sale)
+    {
+        $sale->load([
+            'customer:id,name,mobile',
+            'user',
+            'items.crop:id,name',
+        ]);
+
+        $pdf = Pdf::loadView('pdf.sale', [
+            'sale' => $sale,
+        ]);
+
+        return $pdf->stream("invoice-{$sale->invoice_number}.pdf");
+    }
+
+    public function thermalPdf(Sale $sale)
+    {
+        $sale->load([
+            'user',
+            'customer:id,name,mobile',
+            'items.crop:id,name',
+        ]);
+
+        $pdf = Pdf::loadView('pdf.sale-thermal', [
+            'sale' => $sale,
+        ]);
+
+        return $pdf->stream("receipt-{$sale->invoice_number}.pdf");
     }
 }

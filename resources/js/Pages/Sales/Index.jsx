@@ -322,8 +322,8 @@ export default function Index({ sales, customers = [], filters = {} }) {
                                                             >
                                                                 <i
                                                                     className={`fa ${isExpanded
-                                                                            ? 'fa-eye-slash'
-                                                                            : 'fa-eye'
+                                                                        ? 'fa-eye-slash'
+                                                                        : 'fa-eye'
                                                                         }`}
                                                                 ></i>
                                                             </button>
@@ -349,6 +349,28 @@ export default function Index({ sales, customers = [], filters = {} }) {
                                                             >
                                                                 <i className="fa fa-trash"></i>
                                                             </button>
+
+                                                            {/* A4 Invoice Link */}
+                                                            <a
+                                                                href={route('sales.invoice', row.id)}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="inline-flex items-center justify-center w-8 h-8 border border-indigo-500 text-indigo-500 rounded-md hover:bg-indigo-500 hover:text-white transition"
+                                                                title="Print A4 Invoice"
+                                                            >
+                                                                <i className="fa fa-file-pdf-o"></i>
+                                                            </a>
+
+                                                            {/* Thermal Receipt Link */}
+                                                            <a
+                                                                href={route('sales.receipt', row.id)}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="inline-flex items-center justify-center w-8 h-8 border border-gray-500 text-gray-600 rounded-md hover:bg-gray-600 hover:text-white transition"
+                                                                title="Print Thermal Receipt"
+                                                            >
+                                                                <i className="fa fa-print"></i>
+                                                            </a>
                                                         </div>
                                                     </td>
                                                 </tr>

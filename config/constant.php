@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'app_name' => 'IT FALCONIX ERP',
     'units' => [
         // Weight
         'g'            => 'Gram (g)',

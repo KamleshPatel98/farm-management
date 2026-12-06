@@ -15,9 +15,20 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->char('mobile', 10)->unique();
+            $table->text('address')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
+
+            // company details
+            $table->string('company_name')->nullable();
+            $table->char('company_mobile', 10)->nullable();
+            $table->string('company_email')->nullable();
+            $table->text('company_address')->nullable();
+            $table->string('company_photo', 30)->nullable();
+            $table->text('gst_number')->nullable();
+
             $table->timestamps();
         });
 
