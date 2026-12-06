@@ -15,6 +15,7 @@ use App\Http\Controllers\LabourController;
 use App\Http\Controllers\LabourPaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProductionController;
+use App\Http\Controllers\SaleController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('productions', ProductionController::class);
 
     Route::resource('customers', CustomerController::class)->only(['index', 'store', 'update']);
+    Route::resource('sales', SaleController::class);
 
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');

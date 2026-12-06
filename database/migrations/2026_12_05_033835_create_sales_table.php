@@ -23,6 +23,11 @@ return new class extends Migration
             $table->decimal('subtotal', 12, 2)->default(0);
             $table->decimal('discount', 12, 2)->default(0);
             $table->decimal('total_amount', 12, 2)->default(0);
+            $table->decimal('paid_amount', 15, 2)->default(0);
+            $table->decimal('due_amount', 15, 2)->default(0);
+
+            $table->string('payment_mode')->nullable();
+            $table->enum('payment_status', ['pending', 'paid', 'partially'])->default('pending');
 
             $table->text('notes')->nullable();
             $table->timestamps();
