@@ -85,6 +85,7 @@ class SaleController extends Controller
         return Inertia::render('Sales/Create', [
             'customers' => $customers,
             'crops'     => $crops,
+            'units'     => config('constant.units')
         ]);
     }
 
@@ -208,10 +209,11 @@ class SaleController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return Inertia::render('Sales/Edit', [
+        return Inertia::render('Sales/Create', [
             'sale'      => $sale,
             'customers' => $customers,
             'crops'     => $crops,
+            'units'     => config('constant.units')
         ]);
     }
 

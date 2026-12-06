@@ -56,7 +56,7 @@ class ProductionController extends Controller
         return Inertia::render('Productions/Index', [
             'productions' => $productions,
             'fieldCrops' => $this->getFieldCrops(),
-            'units' => $this->getUnits(),
+            'units' => config('constant.units'),
             'filters' => $request->only(['search', 'field_crop_id', 'unit', 'from', 'to']),
         ]);
     }
@@ -78,7 +78,7 @@ class ProductionController extends Controller
 
         return Inertia::render('Productions/Create', [
             'fieldCrops' => $fieldCrops,
-            'units' => $this->getUnits(),
+            'units' => config('constant.units'),
         ]);
     }
 
@@ -104,7 +104,7 @@ class ProductionController extends Controller
         return Inertia::render('Productions/Edit', [
             'production' => $production,
             'fieldCrops' => $this->getFieldCrops(),
-            'units' => $this->getUnits(),
+            'units' => config('constant.units'),
         ]);
     }
 
@@ -146,33 +146,5 @@ class ProductionController extends Controller
                 'field_id',
                 'crop_id',
             ]);
-    }
-
-    private function getUnits()
-    {
-        return [
-            // Weight
-            'g'            => 'Gram (g)',
-            'kg'           => 'Kilogram (kg)',
-            'quintal'      => 'Quintal',
-            'ton'          => 'Ton',
-
-            // Liquid / Volume
-            'ml'           => 'Milliliter (ml)',
-            'lt'           => 'Liter (lt)',
-
-            // Packaging / Count
-            'piece'        => 'Piece / Nos',
-            'packet'       => 'Packet',
-            'bag'          => 'Bag / Bori',
-            'box'          => 'Box / Peti',
-            'crate'        => 'Crate (Plastic Jali)',
-            'bundle'       => 'Bundle / Gaddi',
-            'dozen'        => 'Dozen',
-            'bottle'       => 'Bottle',
-            'can'          => 'Can / Jerrycan',
-            'drum'         => 'Drum',
-            'trolley'      => 'Trolley',
-        ];
     }
 }

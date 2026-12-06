@@ -8,9 +8,6 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-const DEFAULT_UNITS = ['kg', 'quintal', 'bag', 'ton', 'piece'];
-const PAYMENT_MODES = ['cash', 'upi', 'bank', 'cheque'];
-
 const createEmptyItem = () => ({
     crop_id: '',
     quantity: '',
@@ -18,7 +15,7 @@ const createEmptyItem = () => ({
     rate: '',
 });
 
-export default function Form({ sale = null, customers = [], crops = [], nextInvoiceNumber = '' }) {
+export default function Form({ sale = null, customers = [], crops = [], units = {}, nextInvoiceNumber = '' }) {
     const isEditing = Boolean(sale?.id);
     const today = new Date().toISOString().slice(0, 10);
 
@@ -47,7 +44,7 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
         discount: sale?.discount ?? 0,
         paid_amount: isEditing ? 0 : (sale?.paid_amount ?? 0),
         new_payment: 0,
-        payment_mode: sale?.payment_method || 'cash',
+        payment_mode: sale?.payment_method || '',
         payment_date: today,
         notes: sale?.notes || '',
         items: initialItems,
@@ -202,8 +199,8 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                                     type="button"
                                     onClick={() => handleSaleTypeChange('customer')}
                                     className={`px-3 py-1.5 text-xs font-semibold border rounded-l-md transition ${data.sale_type === 'customer'
-                                            ? 'bg-[#0c0b32] text-white border-[#0c0b32]'
-                                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                                        ? 'bg-[#0c0b32] text-white border-[#0c0b32]'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                                         }`}
                                 >
                                     Customer Sale
@@ -212,8 +209,8 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                                     type="button"
                                     onClick={() => handleSaleTypeChange('mandi')}
                                     className={`px-3 py-1.5 text-xs font-semibold border-t border-b border-r rounded-r-md transition ${data.sale_type === 'mandi'
-                                            ? 'bg-[#0c0b32] text-white border-[#0c0b32]'
-                                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                                        ? 'bg-[#0c0b32] text-white border-[#0c0b32]'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                                         }`}
                                 >
                                     Mandi Sale
@@ -350,102 +347,6 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                                     <InputError message={errors.buyer_name} className="mt-1" />
                                 </div>
                             )}
-
-                            {/* Discount */}
-                            <div>
-                                <InputLabel htmlFor="discount" value="Discount (₹)" />
-                                <TextInput
-                                    id="discount"
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    name="discount"
-                                    value={data.discount}
-                                    onChange={(e) => setData('discount', e.target.value)}
-                                    className="mt-1.5 block w-full text-sm"
-                                />
-                                <InputError message={errors.discount} className="mt-1" />
-                            </div>
-
-                            {/* Payment Amount */}
-                            <div>
-                                <InputLabel
-                                    htmlFor={isEditing ? 'new_payment' : 'paid_amount'}
-                                    value={
-                                        isEditing
-                                            ? `Add Payment (Already Paid: ${formatMoney(
-                                                calculations.existingPaid
-                                            )})`
-                                            : 'Paid Amount (₹)'
-                                    }
-                                />
-                                <TextInput
-                                    id={isEditing ? 'new_payment' : 'paid_amount'}
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    name={isEditing ? 'new_payment' : 'paid_amount'}
-                                    value={isEditing ? data.new_payment : data.paid_amount}
-                                    onChange={(e) =>
-                                        setData(
-                                            isEditing ? 'new_payment' : 'paid_amount',
-                                            e.target.value
-                                        )
-                                    }
-                                    className="mt-1.5 block w-full text-sm"
-                                />
-                                <InputError
-                                    message={errors.paid_amount || errors.new_payment}
-                                    className="mt-1"
-                                />
-                            </div>
-
-                            {/* Payment Mode & Date */}
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <InputLabel htmlFor="payment_mode" value="Payment Mode" />
-                                    <select
-                                        id="payment_mode"
-                                        name="payment_mode"
-                                        value={data.payment_mode}
-                                        onChange={(e) => setData('payment_mode', e.target.value)}
-                                        className="mt-1.5 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                    >
-                                        {PAYMENT_MODES.map((mode) => (
-                                            <option key={mode} value={mode}>
-                                                {mode.toUpperCase()}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <InputLabel htmlFor="payment_date" value="Payment Date" />
-                                    <TextInput
-                                        id="payment_date"
-                                        type="date"
-                                        name="payment_date"
-                                        value={data.payment_date}
-                                        onChange={(e) => setData('payment_date', e.target.value)}
-                                        className="mt-1.5 block w-full text-sm"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Notes */}
-                            <div className="md:col-span-3">
-                                <InputLabel htmlFor="notes" value="Notes (Optional)" />
-                                <textarea
-                                    id="notes"
-                                    name="notes"
-                                    rows="2"
-                                    value={data.notes}
-                                    onChange={(e) => setData('notes', e.target.value)}
-                                    placeholder="Vehicle number, mandi slip details, or remarks..."
-                                    className="mt-1.5 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                />
-                                <InputError message={errors.notes} className="mt-1" />
-                            </div>
                         </div>
                     </div>
 
@@ -545,9 +446,9 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                                                     className="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                                     required
                                                 >
-                                                    {DEFAULT_UNITS.map((unit) => (
-                                                        <option key={unit} value={unit}>
-                                                            {unit}
+                                                    {Object.entries(units).map(([value, label]) => (
+                                                        <option key={value} value={value}>
+                                                            {label}
                                                         </option>
                                                     ))}
                                                 </select>
@@ -599,20 +500,125 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                         )}
                     </div>
 
-                    {/* Sale Summary Card */}
+                    {/* Payment Details & Sale Summary Card */}
                     <div className="bg-white shadow-md rounded-md overflow-hidden">
                         <div className="px-6 py-3 bg-gray-50 border-b">
                             <h3 className="text-base font-semibold text-gray-800">
-                                Sale Summary
+                                Payment & Sale Summary
                             </h3>
                         </div>
 
-                        <div className="p-6 flex justify-end">
-                            <div className="w-full md:w-96">
-                                <table className="w-full text-sm border-collapse">
+                        <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            {/* Left: Payment & Notes Inputs */}
+                            <div className="lg:col-span-7 space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {/* Discount */}
+                                    <div>
+                                        <InputLabel htmlFor="discount" value="Discount (₹)" />
+                                        <TextInput
+                                            id="discount"
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            name="discount"
+                                            value={data.discount}
+                                            onChange={(e) => setData('discount', e.target.value)}
+                                            className="mt-1.5 block w-full text-sm"
+                                        />
+                                        <InputError message={errors.discount} className="mt-1" />
+                                    </div>
+
+                                    {/* Payment Amount */}
+                                    <div>
+                                        <InputLabel
+                                            htmlFor={isEditing ? 'new_payment' : 'paid_amount'}
+                                            value={
+                                                isEditing
+                                                    ? `Add Payment (Paid: ${formatMoney(
+                                                        calculations.existingPaid
+                                                    )})`
+                                                    : 'Paid Amount (₹)'
+                                            }
+                                        />
+                                        <TextInput
+                                            id={isEditing ? 'new_payment' : 'paid_amount'}
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            name={isEditing ? 'new_payment' : 'paid_amount'}
+                                            value={isEditing ? data.new_payment : data.paid_amount}
+                                            onChange={(e) =>
+                                                setData(
+                                                    isEditing ? 'new_payment' : 'paid_amount',
+                                                    e.target.value
+                                                )
+                                            }
+                                            className="mt-1.5 block w-full text-sm"
+                                        />
+                                        <InputError
+                                            message={errors.paid_amount || errors.new_payment}
+                                            className="mt-1"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Payment Mode & Date */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <InputLabel htmlFor="payment_mode" value="Payment Mode" />
+                                        <select
+                                            id="payment_mode"
+                                            name="payment_mode"
+                                            value={data.payment_mode}
+                                            onChange={(e) => setData('payment_mode', e.target.value)}
+                                            className="mt-1.5 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                        >
+                                            <option value="">Select Payment Mode</option>
+                                            <option value="cash">Cash</option>
+                                            <option value="upi">UPI</option>
+                                            <option value="bank_transfer">Bank Transfer</option>
+                                            <option value="cheque">Cheque</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                        <InputError message={errors.payment_mode} className="mt-1" />
+                                    </div>
+
+                                    <div>
+                                        <InputLabel htmlFor="payment_date" value="Payment Date" />
+                                        <TextInput
+                                            id="payment_date"
+                                            type="date"
+                                            name="payment_date"
+                                            value={data.payment_date}
+                                            onChange={(e) => setData('payment_date', e.target.value)}
+                                            className="mt-1.5 block w-full text-sm"
+                                        />
+                                        <InputError message={errors.payment_date} className="mt-1" />
+                                    </div>
+                                </div>
+
+                                {/* Notes */}
+                                <div>
+                                    <InputLabel htmlFor="notes" value="Notes (Optional)" />
+                                    <textarea
+                                        id="notes"
+                                        name="notes"
+                                        rows="2"
+                                        value={data.notes}
+                                        onChange={(e) => setData('notes', e.target.value)}
+                                        placeholder="Vehicle number, mandi slip details, or remarks..."
+                                        className="mt-1.5 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    />
+                                    <InputError message={errors.notes} className="mt-1" />
+                                </div>
+                            </div>
+
+                            {/* Right: Summary Table */}
+                            <div className="lg:col-span-5">
+                                <table className="w-full text-sm border border-gray-200 rounded-md overflow-hidden">
                                     <tbody>
                                         <tr className="border-b border-gray-200">
-                                            <th className="py-2.5 px-3 text-left font-medium text-gray-700">
+                                            <th className="py-2.5 px-3 text-left font-medium text-gray-700 bg-gray-50">
                                                 Subtotal
                                             </th>
                                             <td className="py-2.5 px-3 text-right font-medium text-gray-900">
@@ -620,7 +626,7 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                                             </td>
                                         </tr>
                                         <tr className="border-b border-gray-200">
-                                            <th className="py-2.5 px-3 text-left font-medium text-gray-700">
+                                            <th className="py-2.5 px-3 text-left font-medium text-gray-700 bg-gray-50">
                                                 Discount
                                             </th>
                                             <td className="py-2.5 px-3 text-right text-gray-800">
@@ -636,7 +642,7 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                                             </td>
                                         </tr>
                                         <tr className="border-b border-gray-200">
-                                            <th className="py-2.5 px-3 text-left font-medium text-gray-700">
+                                            <th className="py-2.5 px-3 text-left font-medium text-gray-700 bg-gray-50">
                                                 Paid Amount
                                             </th>
                                             <td className="py-2.5 px-3 text-right font-medium text-green-700">
@@ -662,7 +668,7 @@ export default function Form({ sale = null, customers = [], crops = [], nextInvo
                         <Link href={route('sales.index')}>
                             <SecondaryButton type="button">Cancel</SecondaryButton>
                         </Link>
-                        <PrimaryButton disabled={processing}>
+                        <PrimaryButton type="submit" disabled={processing}>
                             <i className="fa fa-save me-1.5"></i>
                             {processing
                                 ? 'Saving...'
