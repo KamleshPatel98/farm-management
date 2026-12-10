@@ -56,7 +56,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 { name: 'Sales', href: route('sales.index'), activePattern: 'sales.*' },
             ],
         },
-        { name: 'Reports', href: '#', activePattern: 'reports.*', icon: '📈' },
+        { name: 'Ledger', href: route('ledger.index'), activePattern: 'ledger.*', icon: '📒' },
     ];
 
     const isAnyLabourActive =
