@@ -16,6 +16,7 @@ use App\Http\Controllers\LabourPaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -50,9 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('sale-invoice/{sale}', [SaleController::class, 'invoicePdf'])->name('sales.invoice');
     Route::get('sale-receipt/{sale}', [SaleController::class, 'thermalPdf'])->name('sales.receipt');
 
-    Route::get('/dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
 Route::middleware('auth')->group(function () {
