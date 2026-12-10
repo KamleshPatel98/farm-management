@@ -6,22 +6,23 @@ use App\Models\Expense;
 use App\Models\Income;
 use App\Models\LabourPayment;
 use App\Models\Sale;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
 
 class LedgerController extends Controller
 {
-    public function index(Request $request)
+    private function buildLedgerData(Request $request): array
     {
         $userId    = $request->user()->id;
         $search    = trim((string) $request->input('search', null));
-        $type      = $request->input('type', null); // null | 'credit' | 'debit'
-        $source    = $request->input('source', null); // null | 'income' | 'sale' | 'expense' | 'labour'
+        $type      = $request->input('type', null);
+        $source    = $request->input('source', null);
         $startDate = $request->input('start_date', null);
         $endDate   = $request->input('end_date', null);
 
-        // 1. Incomes (Credit)
         $incomes = Income::with('incomeCategory')
             ->where('user_id', $userId)
             ->get()
@@ -29,7 +30,7 @@ class LedgerController extends Controller
                 'uid'          => 'INC-' . $item->id,
                 'date'         => optional($item->income_date)->format('Y-m-d') ?? (string) $item->income_date,
                 'source'       => 'income',
-                'source_label' => 'Income',
+                'source_label' => 'Other Income',
                 'title'        => $item->title,
                 'party'        => $item->source_name ?: (optional($item->category)->name ?? '-'),
                 'reference'    => $item->reference_no ?: '-',
@@ -39,7 +40,6 @@ class LedgerController extends Controller
                 'sort_ts'      => strtotime((string) $item->income_date) ?: 0,
             ]);
 
-        // 2. Sales (Credit - Paid Amount ya Total Amount; yahan Paid Amount cashflow ledger ke liye, aur Due note mein)
         $sales = Sale::with('customer')
             ->where('user_id', $userId)
             ->get()
@@ -48,7 +48,7 @@ class LedgerController extends Controller
                 'date'         => optional($item->sale_date)->format('Y-m-d') ?? (string) $item->sale_date,
                 'source'       => 'sale',
                 'source_label' => ucfirst($item->sale_type) . ' Sale',
-                'title'        => 'Invoice #' . $item->invoice_number . ($item->due_amount > 0 ? ' (Due: ₹' . number_format((float) $item->due_amount, 2) . ')' : null),
+                'title'        => 'Invoice #' . $item->invoice_number . ($item->due_amount > 0 ? ' (Due: Rs. ' . number_format((float) $item->due_amount, 2) . ')' : null),
                 'party'        => $item->buyer_name ?: (optional($item->customer)->name ?? 'Walk-in Buyer'),
                 'reference'    => $item->invoice_number,
                 'payment_mode' => $item->payment_mode ?? '-',
@@ -57,7 +57,6 @@ class LedgerController extends Controller
                 'sort_ts'      => strtotime((string) $item->sale_date) ?: 0,
             ]);
 
-        // 3. Expenses (Debit)
         $expenses = Expense::with('category')
             ->where('user_id', $userId)
             ->get()
@@ -75,14 +74,12 @@ class LedgerController extends Controller
                 'sort_ts'      => strtotime((string) $item->expense_date) ?: 0,
             ]);
 
-        // 4. Labour Payments (Debit)
-        // Note: Agar LabourPayment mein 'payment_date' ki jagah koi aur date column hai to yahan update karein
         $labours = LabourPayment::with('labour')
             ->where('user_id', $userId)
             ->get()
             ->map(function ($item) {
                 $dateVal = $item->payment_date ?? $item->created_at;
-                $dateStr = $dateVal instanceof \Carbon\Carbon ? $dateVal->format('Y-m-d') : substr((string) $dateVal, 0, 10);
+                $dateStr = $dateVal instanceof Carbon ? $dateVal->format('Y-m-d') : substr((string) $dateVal, 0, 10);
 
                 return [
                     'uid'          => 'LAB-' . $item->id,
@@ -99,24 +96,20 @@ class LedgerController extends Controller
                 ];
             });
 
-        // Merge & sort chronologically (oldest first) to compute accurate running balance
+        $runningBalance = 0.0;
         $allEntries = collect()
             ->concat($incomes)
             ->concat($sales)
             ->concat($expenses)
             ->concat($labours)
             ->sortBy('sort_ts')
-            ->values();
+            ->values()
+            ->map(function ($row) use (&$runningBalance) {
+                $runningBalance += ($row['credit'] - $row['debit']);
+                $row['balance'] = $runningBalance;
+                return $row;
+            });
 
-        // Compute running balance across full history before pagination
-        $runningBalance = 0.0;
-        $allEntries = $allEntries->map(function ($row) use (&$runningBalance) {
-            $runningBalance += ($row['credit'] - $row['debit']);
-            $row['balance'] = $runningBalance;
-            return $row;
-        });
-
-        // Apply filters
         $filtered = $allEntries->filter(function ($row) use ($search, $type, $source, $startDate, $endDate) {
             if ($type === 'credit' && $row['credit'] <= 0) {
                 return false;
@@ -140,25 +133,39 @@ class LedgerController extends Controller
                 }
             }
             return true;
-        });
+        })->values();
 
-        // Totals for filtered view
         $summary = [
             'totalCredit' => (float) $filtered->sum('credit'),
             'totalDebit'  => (float) $filtered->sum('debit'),
             'netBalance'  => (float) ($filtered->sum('credit') - $filtered->sum('debit')),
         ];
 
-        // Latest entries on top for table display
-        $asc = $filtered->values();
+        return [
+            'filtered' => $filtered,
+            'summary'  => $summary,
+            'filters'  => [
+                'search'     => $search,
+                'type'       => $type,
+                'source'     => $source,
+                'start_date' => $startDate,
+                'end_date'   => $endDate,
+            ],
+        ];
+    }
 
-        $perPage = 10;
-        $page    = LengthAwarePaginator::resolveCurrentPage();
-        $items   = $asc->slice(($page - 1) * $perPage, $perPage)->values();
+    public function index(Request $request)
+    {
+        ['filtered' => $filtered, 'summary' => $summary, 'filters' => $filters] = $this->buildLedgerData($request);
+
+        $reversed = $filtered->reverse()->values();
+        $perPage  = 15;
+        $page     = LengthAwarePaginator::resolveCurrentPage();
+        $items    = $reversed->slice(($page - 1) * $perPage, $perPage)->values();
 
         $paginator = new LengthAwarePaginator(
             $items,
-            $asc->count(),
+            $reversed->count(),
             $perPage,
             $page,
             [
@@ -170,13 +177,25 @@ class LedgerController extends Controller
         return Inertia::render('Ledger/Index', [
             'entries' => $paginator,
             'summary' => $summary,
-            'filters' => [
-                'search'     => $search,
-                'type'       => $type,
-                'source'     => $source,
-                'start_date' => $startDate,
-                'end_date'   => $endDate,
-            ],
+            'filters' => $filters,
         ]);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        ['filtered' => $filtered, 'summary' => $summary, 'filters' => $filters] = $this->buildLedgerData($request);
+
+        $pdf = Pdf::loadView('pdf.ledger', [
+            'entries'     => $filtered,
+            'summary'     => $summary,
+            'filters'     => $filters,
+            'user'        => $request->user(),
+            'generatedAt' => now()->format('d M Y, h:i A'),
+        ])->setPaper('a4', 'landscape');
+
+        $filename = 'farm-ledger-' . now()->format('Y-m-d') . '.pdf';
+
+        // Download ke liye ->download($filename); browser mein open karne ke liye ->stream($filename)
+        return $pdf->stream($filename);
     }
 }

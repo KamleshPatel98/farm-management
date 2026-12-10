@@ -90,14 +90,20 @@ export default function Index({ entries, summary = {}, filters = {} }) {
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => window.print()}
+                        <a
+                            href={route('ledger.pdf', {
+                                search,
+                                type,
+                                source,
+                                start_date: startDate,
+                                end_date: endDate,
+                            })}
                             className="inline-flex items-center gap-2 px-4 py-2 bg-[#0c0b32] text-white rounded-md hover:bg-[#17154d] transition text-sm"
+                            target="_blank"
                         >
-                            <i className="fa fa-print"></i>
-                            Print Ledger
-                        </button>
+                            <i className="fa fa-file-pdf-o"></i>
+                            Download PDF
+                        </a>
                     </div>
                 </div>
 
