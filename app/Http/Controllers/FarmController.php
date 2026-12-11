@@ -14,7 +14,7 @@ class FarmController extends Controller
      */
     public function index(Request $request)
     {
-        $farms = Farm::where('user_id', auth()->id())
+        $farms = Farm::query()
             ->when($request->name != null, function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->name . '%');
             })
@@ -66,11 +66,6 @@ class FarmController extends Controller
      */
     public function edit(Farm $farm)
     {
-        abort_unless(
-            $farm->user_id === auth()->id(),
-            403
-        );
-
         return Inertia::render('Farms/Edit', [
             'farm' => $farm,
         ]);
@@ -79,12 +74,8 @@ class FarmController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(FarmRequest $request, Farm $farm) {
-        abort_unless(
-            $farm->user_id === auth()->id(),
-            403
-        );
-
+    public function update(FarmRequest $request, Farm $farm)
+    {
         $farm->update($request->validated());
 
         return to_route('farms.index')
@@ -96,11 +87,6 @@ class FarmController extends Controller
      */
     public function destroy(Farm $farm)
     {
-        abort_unless(
-            $farm->user_id === auth()->id(),
-            403
-        );
-
         $farm->delete();
 
         return to_route('farms.index')
