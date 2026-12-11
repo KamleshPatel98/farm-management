@@ -21,5 +21,13 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
             ]
         );
+
+        User::updateOrCreate(
+            ['email' => 'kamleshp52170@gmail.com'],
+            [
+                'name' => 'Kamlesh Patel',
+                'password' => Hash::make('password'),
+            ]
+        );
     }
 }
