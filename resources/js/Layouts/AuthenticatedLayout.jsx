@@ -123,7 +123,7 @@ export default function AuthenticatedLayout({ header, children }) {
                     <Link href={route('dashboard')} className="flex items-center gap-3">
                         <ApplicationLogo className="block h-9 w-auto fill-current text-green-600" />
                         <span className="text-lg font-bold text-gray-800">
-                            Farm Manager
+                            Farm Management
                         </span>
                     </Link>
 
@@ -242,7 +242,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         <Link href={route('dashboard')} className="flex items-center gap-2">
                             <ApplicationLogo className="block h-7 w-auto fill-current text-green-600" />
                             <span className="text-base font-bold text-gray-800">
-                                Farm Manager
+                                Farm Management
                             </span>
                         </Link>
                     </div>
@@ -270,7 +270,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     {user.name}
                                 </div>
                                 <div className="text-xs text-gray-500">
-                                    Farm Manager
+                                    Farm Management
                                 </div>
                             </div>
 
