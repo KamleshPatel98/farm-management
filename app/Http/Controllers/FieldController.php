@@ -6,6 +6,7 @@ use App\Http\Requests\FieldRequest;
 use App\Models\Farm;
 use App\Models\Field;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class FieldController extends Controller
@@ -63,7 +64,7 @@ class FieldController extends Controller
     {
         Field::create([
             ...$request->validated(),
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
         ]);
 
         return to_route('fields.index')

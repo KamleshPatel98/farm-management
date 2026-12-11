@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\FarmRequest;
 use App\Models\Farm;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class FarmController extends Controller
@@ -45,7 +46,7 @@ class FarmController extends Controller
     public function store(FarmRequest $request)
     {
         Farm::create([
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
             ...$request->validated(),
         ]);
 

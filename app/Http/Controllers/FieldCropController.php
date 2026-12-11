@@ -7,6 +7,7 @@ use App\Models\Crop;
 use App\Models\Field;
 use App\Models\FieldCrop;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class FieldCropController extends Controller
@@ -18,7 +19,7 @@ class FieldCropController extends Controller
     {
         $search = $request->search;
 
-        $fieldCrops = FieldCrop::where('user_id', auth()->id())
+        $fieldCrops = FieldCrop::query()
             ->with([
                 'field:id,farm_id,name,area,area_unit',
                 'field.farm:id,name',
@@ -54,10 +55,7 @@ class FieldCropController extends Controller
      */
     public function create()
     {
-        $userId = auth()->id();
-
-        $fields = Field::where('user_id', $userId)
-            ->where('status', true)
+        $fields = Field::where('status', true)
             ->with('farm:id,name')
             ->orderBy('name')
             ->get([
@@ -76,8 +74,7 @@ class FieldCropController extends Controller
                 );
         }
 
-        $crops = Crop::where('user_id', $userId)
-            ->orderBy('name')
+        $crops = Crop::orderBy('name')
             ->get(['id', 'name']);
 
         if ($crops->isEmpty()) {
@@ -121,15 +118,7 @@ class FieldCropController extends Controller
      */
     public function edit(FieldCrop $fieldCrop)
     {
-        $userId = auth()->id();
-
-        abort_unless(
-            $fieldCrop->user_id === $userId,
-            403
-        );
-
-        $fields = Field::where('user_id', $userId)
-            ->where('status', true)
+        $fields = Field::where('status', true)
             ->with('farm:id,name')
             ->orderBy('name')
             ->get([
@@ -140,8 +129,7 @@ class FieldCropController extends Controller
                 'area_unit',
             ]);
 
-        $crops = Crop::where('user_id', $userId)
-            ->orderBy('name')
+        $crops = Crop::orderBy('name')
             ->get(['id', 'name']);
 
         return Inertia::render('FieldCrops/Edit', [
@@ -156,11 +144,6 @@ class FieldCropController extends Controller
      */
     public function update(FieldCropRequest $request, FieldCrop $fieldCrop)
     {
-        abort_unless(
-            $fieldCrop->user_id === $request->user()->id,
-            403
-        );
-
         $fieldCrop->update($request->validated());
 
         return to_route('field-crops.index')
@@ -172,11 +155,6 @@ class FieldCropController extends Controller
      */
     public function destroy(FieldCrop $fieldCrop)
     {
-        abort_unless(
-            $fieldCrop->user_id === auth()->id(),
-            403
-        );
-
         $fieldCrop->delete();
 
         return to_route('field-crops.index')
