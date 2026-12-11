@@ -209,13 +209,11 @@ class SaleController extends Controller
         ]);
 
         $customers = Customer::query()
-            ->where('user_id', Auth::id())
             ->where('is_active', true)
             ->orderBy('name')
             ->get(['id', 'name', 'mobile']);
 
         $crops = Crop::query()
-            ->where('user_id', Auth::id())
             ->where('status', true)
             ->orderBy('name')
             ->get(['id', 'name']);

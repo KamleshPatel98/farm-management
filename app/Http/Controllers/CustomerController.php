@@ -16,7 +16,6 @@ class CustomerController extends Controller
     public function index(Request $request)
     {
         $customers = Customer::query()
-            ->where('user_id', Auth::id())
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = '%' . $request->search . '%';
 

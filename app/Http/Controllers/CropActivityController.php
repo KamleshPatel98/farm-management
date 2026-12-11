@@ -15,7 +15,7 @@ class CropActivityController extends Controller
      */
     public function index(Request $request)
     {
-        $cropActivities = CropActivity::where('user_id', auth()->id())
+        $cropActivities = CropActivity::query()
             ->with('fieldcrop:id,field_id,crop_id', 'fieldcrop.field:id,name,farm_id', 'fieldcrop.field.farm:id,name', 'fieldcrop.crop:id,name')
             ->when($request->filled('name'), function ($query) use ($request) {
                 $search = '%' . $request->name . '%';
@@ -45,7 +45,6 @@ class CropActivityController extends Controller
     {
         $fieldCrops = FieldCrop::select('id', 'field_id', 'crop_id')
             ->with('field:id,name,farm_id', 'field.farm:id,name', 'crop:id,name')
-            ->where('user_id', auth()->id())
             ->get();
         return Inertia::render('CropActivities/Create', [
             'fieldCrops' => $fieldCrops,
@@ -79,8 +78,6 @@ class CropActivityController extends Controller
      */
     public function edit(CropActivity $cropActivity)
     {
-        +abort_if($cropActivity->user_id !== auth()->id(), 403);
-
         $fieldCrops = FieldCrop::with([
             'field:id,name,farm_id',
             'field.farm:id,name',
@@ -104,8 +101,6 @@ class CropActivityController extends Controller
      */
     public function update(CropActivityRequest $request, CropActivity $cropActivity)
     {
-        abort_if($cropActivity->user_id !== auth()->id(), 403);
-
         $cropActivity->update($request->validated());
 
         return redirect()
@@ -118,8 +113,6 @@ class CropActivityController extends Controller
      */
     public function destroy(CropActivity $cropActivity)
     {
-        abort_if($cropActivity->user_id !== auth()->id(), 403);
-
         $cropActivity->delete();
 
         return to_route('crop-activities.index')

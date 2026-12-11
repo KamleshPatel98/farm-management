@@ -24,7 +24,6 @@ class LedgerController extends Controller
         $endDate   = $request->input('end_date', null);
 
         $incomes = Income::with('incomeCategory')
-            ->where('user_id', $userId)
             ->get()
             ->map(fn($item) => [
                 'uid'          => 'INC-' . $item->id,
@@ -41,7 +40,6 @@ class LedgerController extends Controller
             ]);
 
         $sales = Sale::with('customer')
-            ->where('user_id', $userId)
             ->get()
             ->map(fn($item) => [
                 'uid'          => 'SAL-' . $item->id,
@@ -58,7 +56,6 @@ class LedgerController extends Controller
             ]);
 
         $expenses = Expense::with('category')
-            ->where('user_id', $userId)
             ->get()
             ->map(fn($item) => [
                 'uid'          => 'EXP-' . $item->id,

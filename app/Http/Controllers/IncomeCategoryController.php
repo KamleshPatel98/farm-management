@@ -16,7 +16,6 @@ class IncomeCategoryController extends Controller
     public function index(Request $request)
     {
         $categories = IncomeCategory::query()
-            ->where('user_id', Auth::id())
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = '%' . $request->search . '%';
 
@@ -62,8 +61,6 @@ class IncomeCategoryController extends Controller
      */
     public function update(IncomeCategoryRequest $request, IncomeCategory $incomeCategory)
     {
-        abort_if($incomeCategory->user_id !== Auth::id(), 403);
-
         $incomeCategory->update($request->validated());
 
         return redirect()

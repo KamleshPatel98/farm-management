@@ -13,8 +13,6 @@ export default function Create() {
 
     const { data, setData, post, processing, errors } = useForm({
         name: '',
-        total_area: '',
-        area_unit: 'acre',
         location: '',
         description: '',
         status: true,

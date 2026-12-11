@@ -7,6 +7,7 @@ use App\Models\FieldCrop;
 use App\Models\Income;
 use App\Models\IncomeCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class IncomeController extends Controller
@@ -72,8 +73,6 @@ class IncomeController extends Controller
      */
     public function create()
     {
-        $userId = auth()->id();
-
         $categories = IncomeCategory::where('is_active', true)->orderBy('name')
             ->get(['id', 'name']);
 
@@ -122,7 +121,7 @@ class IncomeController extends Controller
      */
     public function edit(Income $income)
     {
-        $userId = auth()->id();
+        $userId = Auth::id();
 
         $categories = IncomeCategory::where('is_active', true)->orderBy('name')
             ->get(['id', 'name']);

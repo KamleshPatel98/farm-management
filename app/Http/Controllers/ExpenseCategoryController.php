@@ -16,7 +16,6 @@ class ExpenseCategoryController extends Controller
     public function index(Request $request)
     {
         $categories = ExpenseCategory::query()
-            ->where('user_id', Auth::id())
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = '%' . $request->search . '%';
 

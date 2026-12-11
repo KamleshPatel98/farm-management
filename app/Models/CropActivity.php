@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
-class CropActivity extends Model
+class CropActivity extends BaseModel
 {
     protected $fillable = [
         'user_id',

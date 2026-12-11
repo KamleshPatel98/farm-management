@@ -21,7 +21,6 @@ class CropController extends Controller
             ->when($request->filled('status'), function ($query) use ($request) {
                 $query->where('status', $request->status);
             })
-            ->where('user_id', auth()->id())
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -66,11 +65,6 @@ class CropController extends Controller
      */
     public function edit(Crop $crop)
     {
-        abort_unless(
-            $crop->user_id === auth()->id(),
-            403
-        );
-
         return Inertia::render('Crops/Edit', [
             'crop' => $crop,
         ]);
@@ -81,11 +75,6 @@ class CropController extends Controller
      */
     public function update(CropRequest $request, Crop $crop)
     {
-        abort_unless(
-            $crop->user_id === auth()->id(),
-            403
-        );
-
         $crop->update($request->validated());
 
         return to_route('crops.index')
@@ -97,11 +86,6 @@ class CropController extends Controller
      */
     public function destroy(Crop $crop)
     {
-        abort_unless(
-            $crop->user_id === auth()->id(),
-            403
-        );
-
         $crop->delete();
 
         return to_route('crops.index')
