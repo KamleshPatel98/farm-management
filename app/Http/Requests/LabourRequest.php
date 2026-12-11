@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class LabourRequest extends FormRequest
 {
@@ -23,8 +24,18 @@ class LabourRequest extends FormRequest
      */
     public function rules(): array
     {
+        $userId = $this->user()?->id;
+        $labourId = $this->route('labour')?->id;
+
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('labours', 'name')
+                    ->where(fn($query) => $query->where('user_id', $userId))
+                    ->ignore($labourId),
+            ],
             'mobile' => ['nullable', 'numeric', 'digits:10'],
             'address' => ['nullable', 'string', 'max:255'],
             'default_daily_wage' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
