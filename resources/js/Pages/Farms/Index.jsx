@@ -170,10 +170,6 @@ export default function Index({ farms, filters = {} }) {
                                     </th>
 
                                     <th className="px-4 py-3 border border-gray-300">
-                                        Total Area
-                                    </th>
-
-                                    <th className="px-4 py-3 border border-gray-300">
                                         Location
                                     </th>
 
@@ -207,10 +203,6 @@ export default function Index({ farms, filters = {} }) {
 
                                             <td className="px-4 py-3 border border-gray-200 font-medium text-gray-800">
                                                 {farm.name}
-                                            </td>
-
-                                            <td className="px-4 py-3 border border-gray-200">
-                                                {farm.total_area} {farm.area_unit}
                                             </td>
 
                                             <td className="px-4 py-3 border border-gray-200">

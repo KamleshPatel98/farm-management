@@ -109,61 +109,6 @@ export default function Edit({ farm }) {
                                     />
                                 </div>
 
-
-                                {/* Total Area */}
-                                <div>
-                                    <InputLabel
-                                        htmlFor="total_area"
-                                        value="Total Area"
-                                    />
-
-                                    <TextInput
-                                        id="total_area"
-                                        type="number"
-                                        value={data.total_area}
-                                        className="mt-1 block w-full"
-                                        placeholder="e.g. 13"
-                                        min="0.01"
-                                        step="0.01"
-                                        onChange={(e) =>
-                                            setData('total_area', e.target.value)
-                                        }
-                                    />
-
-                                    <InputError
-                                        message={errors.total_area}
-                                        className="mt-1"
-                                    />
-                                </div>
-
-
-                                {/* Area Unit */}
-                                <div>
-                                    <InputLabel
-                                        htmlFor="area_unit"
-                                        value="Area Unit"
-                                    />
-
-                                    <select
-                                        id="area_unit"
-                                        value={data.area_unit}
-                                        onChange={(e) =>
-                                            setData('area_unit', e.target.value)
-                                        }
-                                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                    >
-                                        <option value="acre">Acre</option>
-                                        <option value="hectare">Hectare</option>
-                                        <option value="decimal">Decimal</option>
-                                    </select>
-
-                                    <InputError
-                                        message={errors.area_unit}
-                                        className="mt-1"
-                                    />
-                                </div>
-
-
                                 {/* Location */}
                                 <div>
                                     <InputLabel

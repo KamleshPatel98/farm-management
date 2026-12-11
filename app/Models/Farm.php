@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Farm extends Model
+class Farm extends BaseModel
 {
     protected $fillable = [
         'user_id',

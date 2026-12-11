@@ -15,8 +15,7 @@ class FieldController extends Controller
      */
     public function index(Request $request)
     {
-        $fields = Field::where('user_id', auth()->id())
-            ->with('farm:id,name')
+        $fields = Field::with('farm:id,name')
             ->when($request->name != null, function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->name . '%');
             })
@@ -30,7 +29,7 @@ class FieldController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $farms = Farm::select('id','name')->where('user_id', auth()->id())->get();
+        $farms = Farm::select('id', 'name')->get();
 
         return Inertia::render('Fields/Index', [
             'fields' => $fields,
@@ -43,8 +42,7 @@ class FieldController extends Controller
      */
     public function create()
     {
-        $farms = Farm::where('user_id', auth()->id())
-            ->where('status', true)
+        $farms = Farm::where('status', true)
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -85,10 +83,7 @@ class FieldController extends Controller
      */
     public function edit(Request $request, Field $field)
     {
-        abort_unless($field->user_id === auth()->id(), 403);
-
-        $farms = Farm::where('user_id', $request->user()->id)
-            ->orderBy('name')
+        $farms = Farm::orderBy('name')
             ->get(['id', 'name']);
 
         return Inertia::render('Fields/Edit', [
@@ -103,8 +98,6 @@ class FieldController extends Controller
      */
     public function update(FieldRequest $request, Field $field)
     {
-        abort_unless($field->user_id === $request->user()->id, 403);
-
         $field->update($request->validated());
 
         return to_route('fields.index')
@@ -116,8 +109,6 @@ class FieldController extends Controller
      */
     public function destroy(Field $field)
     {
-        abort_unless($field->user_id === auth()->id(), 403);
-
         $field->delete();
 
         return to_route('fields.index')
